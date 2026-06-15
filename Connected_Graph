@@ -1,0 +1,103 @@
+#include <iostream>
+#include <vector>
+#include <queue>
+#include <unordered_set>
+class Graph {
+private:
+    int V; 
+    std::vector<std::unordered_set<int>> adjList;
+
+public:
+    Graph(int vertices) {
+        V = vertices;
+        adjList = std::vector<std::unordered_set<int>>(V + 1);
+    }
+
+    void addEdge(int src, int dest) {
+        if (adjList[src].find(dest) != adjList[src].end()) {
+            return;
+        }
+
+        adjList[src].insert(dest);
+        adjList[dest].insert(src);
+    }
+
+    bool connectedGraphBFS() {
+        if (V == 0) return true;
+        
+        std::vector<bool> vis(V + 1, false);
+        std::queue<int> q;
+        
+        int startVertex = 1;
+        vis[startVertex] = true;
+        q.push(startVertex);
+
+        while (!q.empty()) {
+            int u = q.front();
+            q.pop();
+
+            for (const int& v : adjList[u]) {
+                if (!vis[v]) {
+                    vis[v] = true;
+                    q.push(v);
+                }
+            }
+        }
+
+        for (int i = 1; i <= V; i++) {
+            if (!vis[i]) return false;
+        }
+        
+        return true;
+    }
+
+    int countConnected() {
+        std::vector<bool> vis(V + 1, false);
+        int cnt = 0;
+
+        for (int i = 1; i <= V; i++) {
+            if (!vis[i]) {
+                cnt++;
+
+                std::queue<int> q;
+                int startVertex = i;
+                vis[startVertex] = true;
+                q.push(i);
+                
+                while (!q.empty()) {
+                    int u = q.front();
+                    q.pop();
+
+                    for (const int& v : adjList[u]) {
+                        if (!vis[v]) {
+                            q.push(v);
+                            vis[v] = true;
+                        }
+                    }
+                }
+            }
+        }
+
+        return cnt;
+    }
+};
+
+int main() {
+    std::ios_base::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    int n, m;
+    if (!(std::cin >> n >> m)) return 0;
+
+    Graph g(n);
+
+    while (m--) {
+        int pos_1, pos_2;
+        std::cin >> pos_1 >> pos_2;
+        g.addEdge(pos_1, pos_2);
+    }
+
+    std::cout << g.countConnected();
+
+    return 0;
+}
